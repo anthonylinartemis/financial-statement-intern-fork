@@ -1,0 +1,19 @@
+# Global settings for finstat
+# These can be overridden by environment variables
+
+# Default rate limiting
+rate_limit:
+  requests_per_second: 2.0
+  delay_between_documents: 0.5
+  max_retries: 3
+  retry_delay_seconds: 1.0
+
+# Default filters
+filters:
+  lookback_days: 30
+
+# LLM settings
+llm:
+  model: claude-sonnet-4-20250514
+  max_tokens: 4096
+  temperature: 0.0

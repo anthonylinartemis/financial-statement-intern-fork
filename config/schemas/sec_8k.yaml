@@ -1,0 +1,106 @@
+# SEC 8-K Extraction Schema
+# Defines the fields to extract from 8-K filings
+
+schema:
+  name: sec_8k
+  version: "1.0.0"
+  description: "Extract key information from SEC 8-K filings"
+
+  system_prompt: |
+    You are a financial document analyst. Extract structured information from SEC 8-K filings.
+
+    Rules:
+    1. Extract only information explicitly stated in the document
+    2. Use null for fields where information is not found
+    3. For dates, use ISO 8601 format (YYYY-MM-DD)
+    4. For monetary values, extract as numbers (no currency symbols)
+    5. Include relevant text snippets as evidence for key fields
+
+    Be precise and conservative - it's better to return null than to guess.
+
+  fields:
+    - name: company_name
+      type: string
+      required: true
+      description: "Legal name of the filing company"
+
+    - name: ticker_symbol
+      type: string
+      required: false
+      description: "Stock ticker symbol"
+
+    - name: filing_date
+      type: date
+      required: true
+      description: "Date the 8-K was filed (YYYY-MM-DD)"
+
+    - name: event_date
+      type: date
+      required: false
+      description: "Date the reported event occurred (YYYY-MM-DD)"
+
+    - name: items_reported
+      type: array
+      required: true
+      description: "List of 8-K items reported (e.g., Item 1.01, Item 2.02)"
+      items:
+        type: string
+
+    - name: event_summary
+      type: string
+      required: true
+      description: "Brief summary of the reported event (1-2 sentences)"
+
+    - name: material_agreements
+      type: array
+      required: false
+      description: "Any material agreements mentioned"
+      items:
+        type: object
+        properties:
+          agreement_type:
+            type: string
+          counterparty:
+            type: string
+          key_terms:
+            type: string
+
+    - name: financial_impacts
+      type: object
+      required: false
+      description: "Any financial impacts mentioned"
+      properties:
+        revenue_impact:
+          type: number
+        cost_impact:
+          type: number
+        description:
+          type: string
+
+    - name: management_changes
+      type: array
+      required: false
+      description: "Any management or board changes"
+      items:
+        type: object
+        properties:
+          person_name:
+            type: string
+          role:
+            type: string
+          change_type:
+            type: string
+
+    - name: forward_looking_statements
+      type: boolean
+      required: false
+      description: "Whether the filing contains forward-looking statements"
+
+  # Fields that require supporting evidence
+  evidence_fields:
+    - event_summary
+    - financial_impacts
+    - material_agreements
+
+  # Maximum characters of document to send to LLM
+  max_input_chars: 150000

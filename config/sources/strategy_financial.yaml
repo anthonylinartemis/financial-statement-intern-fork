@@ -1,0 +1,55 @@
+# Strategy.com Financial Documents Source
+# IMPORTANT: Before using, visit https://www.strategy.com/financial-documents
+# and verify/update the CSS selectors below to match the actual HTML structure.
+
+source:
+  name: strategy_financial
+  connector: html_table
+  base_url: https://www.strategy.com/financial-documents
+  is_active: true
+
+  discovery:
+    # CSS selectors - UPDATE THESE based on actual page inspection
+    selectors:
+      table: "table.financial-documents"
+      rows: "tbody tr"
+      date: "td:nth-child(1)"
+      title: "td:nth-child(2) a"
+      link: "td:nth-child(2) a"
+      type: "td:nth-child(3)"
+
+    # Date format on the page (e.g., "Jan 15, 2024")
+    date_format: "%b %d, %Y"
+
+    # Patterns to identify document types
+    type_patterns:
+      - pattern: "8-K"
+        doc_type: SEC_8K
+      - pattern: "10-K"
+        doc_type: SEC_10K
+      - pattern: "10-Q"
+        doc_type: SEC_10Q
+
+    # Pagination settings
+    pagination:
+      type: none  # "none", "numbered", or "next_link"
+      max_pages: 10
+
+  # Rate limiting for this source
+  rate_limit:
+    requests_per_second: 1.0
+    delay_between_documents: 1.0
+    max_retries: 3
+    retry_delay_seconds: 2.0
+
+  # Document filtering
+  filters:
+    include_doc_types:
+      - SEC_8K
+    exclude_doc_types: []
+    lookback_days: 30
+
+  # Extraction schemas to apply
+  extraction:
+    - schema: sec_8k
+      enabled: true

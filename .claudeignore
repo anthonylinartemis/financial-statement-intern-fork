@@ -1,0 +1,3 @@
+# Block all markdown files in documentation/archive/ and subdirectories
+documentation/archive/**/*.md
+documentation/archive/*.md
